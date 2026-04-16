@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Une surprise pour Emma</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #6b21a8 0%, #a855f7 50%, #c084fc 100%);
+  color: white;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+
+/* ---- Ballons SVG ---- */
+.balloon {
+  position: fixed;
+  bottom: -150px;
+  animation: rise linear infinite;
+  z-index: 0;
+}
+.balloon svg {
+  filter: drop-shadow(0 4px 6px rgba(0,0,0,0.25));
+}
+@keyframes rise {
+  0%   { bottom: -150px; opacity: 1; transform: translateX(0) rotate(-5deg); }
+  50%  { transform: translateX(18px) rotate(5deg); }
+  100% { bottom: 110vh;  opacity: 0; transform: translateX(-10px) rotate(-3deg); }
+}
+
+/* ---- Etoiles ---- */
+.star {
+  position: fixed;
+  animation: twinkle ease-in-out infinite;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.6;
+}
+@keyframes twinkle {
+  0%, 100% { opacity: 0.2; transform: scale(0.8); }
+  50%       { opacity: 1;   transform: scale(1.2); }
+}
+
+/* ---- Confettis ---- */
+.confetti {
+  position: fixed;
+  width: 8px; height: 8px;
+  opacity: 0;
+  border-radius: 2px;
+  animation: fall linear infinite;
+  z-index: 0;
+}
+@keyframes fall {
+  0%   { top: -10px; opacity: 1; transform: translateX(0) rotate(0deg); }
+  100% { top: 110vh; opacity: 0.3; transform: translateX(60px) rotate(720deg); }
+}
+
+/* ---- Bouton ---- */
+#btn-start {
+  position: relative;
+  z-index: 10;
+  background: white;
+  color: #7c3aed;
+  border: none;
+  padding: 20px 50px;
+  font-size: 20px;
+  font-weight: 700;
+  border-radius: 50px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.25);
+  animation: pulse-btn 2s ease-in-out infinite;
+  transition: transform 0.2s;
+}
+@keyframes pulse-btn {
+  0%, 100% { box-shadow: 0 10px 40px rgba(0,0,0,0.25), 0 0 0 0 rgba(255,255,255,0.4); }
+  50%       { box-shadow: 0 10px 40px rgba(0,0,0,0.25), 0 0 0 14px rgba(255,255,255,0.1); }
+}
+#btn-start:hover  { transform: scale(1.07); }
+#btn-start:active { transform: scale(0.97); }
+
+/* ---- Compte à rebours ---- */
+#countdown {
+  display: none;
+  position: relative;
+  z-index: 10;
+  font-size: 130px;
+  font-weight: 900;
+  color: white;
+  text-shadow: 0 0 60px rgba(255,255,255,0.5);
+  animation: zoomNum 0.4s ease-out;
+  line-height: 1;
+}
+@keyframes zoomNum {
+  from { transform: scale(1.6); opacity: 0; }
+  to   { transform: scale(1);   opacity: 1; }
+}
+
+/* ---- Surprise ---- */
+#surprise {
+  display: none;
+  position: relative;
+  z-index: 10;
+  text-align: center;
+  color: white;
+  animation: fadeIn 1.2s ease-out;
+  max-width: 680px;
+  width: 100%;
+  padding: 20px;
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(30px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.title {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 38px;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 2px 20px rgba(0,0,0,0.3);
+  line-height: 1.2;
+  margin: 12px 0 6px;
+}
+
+.subtitle-line {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.divider-line {
+  width: 60px; height: 1px;
+  background: rgba(255,255,255,0.5);
+  border-radius: 2px;
+}
+.subtitle-text {
+  font-size: 12px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.7);
+  font-weight: 500;
+}
+
+.message-card {
+  background: rgba(255,255,255,0.12);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255,255,255,0.25);
+  border-radius: 20px;
+  padding: 24px 28px;
+  margin-bottom: 24px;
+  font-size: 16px;
+  line-height: 1.9;
+  color: rgba(255,255,255,0.95);
+}
+
+.gallery {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+.gallery-item {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+.gallery-item:hover {
+  transform: scale(1.05) translateY(-4px);
+  box-shadow: 0 16px 40px rgba(0,0,0,0.4);
+}
+.gallery-item img {
+  width: 200px; height: 200px;
+  object-fit: cover;
+  display: block;
+}
+.gallery-item .img-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(109,40,217,0.4), transparent);
+  border-radius: 16px;
+}
+
+.music-section {
+  background: rgba(255,255,255,0.12);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255,255,255,0.25);
+  border-radius: 20px;
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+.music-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.8);
+}
+.music-section iframe {
+  border-radius: 12px;
+  border: none;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+}
+</style>
+</head>
+<body>
+
+<!-- Etoiles -->
+<span class="star" style="left:8%;top:12%;font-size:14px;animation-duration:2.1s;animation-delay:0s;">&#10022;</span>
+<span class="star" style="left:20%;top:30%;font-size:10px;animation-duration:3.2s;animation-delay:0.5s;">&#10022;</span>
+<span class="star" style="left:75%;top:8%;font-size:16px;animation-duration:2.7s;animation-delay:1s;">&#10022;</span>
+<span class="star" style="left:88%;top:45%;font-size:11px;animation-duration:1.9s;animation-delay:0.3s;">&#10022;</span>
+<span class="star" style="left:55%;top:80%;font-size:13px;animation-duration:3.5s;animation-delay:0.8s;">&#10022;</span>
+<span class="star" style="left:35%;top:70%;font-size:9px;animation-duration:2.4s;animation-delay:1.5s;">&#10022;</span>
+<span class="star" style="left:92%;top:75%;font-size:15px;animation-duration:2.8s;animation-delay:0.2s;">&#10022;</span>
+
+<!-- Ballons SVG (pas d'emoji) -->
+<div class="balloon" style="left:8%;animation-duration:9s;animation-delay:0s;">
+  <svg width="40" height="55" viewBox="0 0 40 55" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="20" cy="20" rx="18" ry="20" fill="#f472b6"/>
+    <ellipse cx="14" cy="13" rx="5" ry="4" fill="rgba(255,255,255,0.3)"/>
+    <path d="M20 40 Q18 44 20 48 Q22 52 20 55" stroke="#f472b6" stroke-width="1.5" fill="none"/>
+    <polygon points="17,40 23,40 20,44" fill="#f472b6"/>
+  </svg>
+</div>
+<div class="balloon" style="left:22%;animation-duration:12s;animation-delay:2s;">
+  <svg width="40" height="55" viewBox="0 0 40 55" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="20" cy="20" rx="18" ry="20" fill="#a78bfa"/>
+    <ellipse cx="14" cy="13" rx="5" ry="4" fill="rgba(255,255,255,0.3)"/>
+    <path d="M20 40 Q18 44 20 48 Q22 52 20 55" stroke="#a78bfa" stroke-width="1.5" fill="none"/>
+    <polygon points="17,40 23,40 20,44" fill="#a78bfa"/>
+  </svg>
+</div>
+<div class="balloon" style="left:48%;animation-duration:10s;animation-delay:5s;">
+  <svg width="40" height="55" viewBox="0 0 40 55" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="20" cy="20" rx="18" ry="20" fill="#fbbf24"/>
+    <ellipse cx="14" cy="13" rx="5" ry="4" fill="rgba(255,255,255,0.3)"/>
+    <path d="M20 40 Q18 44 20 48 Q22 52 20 55" stroke="#fbbf24" stroke-width="1.5" fill="none"/>
+    <polygon points="17,40 23,40 20,44" fill="#fbbf24"/>
+  </svg>
+</div>
+<div class="balloon" style="left:68%;animation-duration:8s;animation-delay:1s;">
+  <svg width="40" height="55" viewBox="0 0 40 55" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="20" cy="20" rx="18" ry="20" fill="#34d399"/>
+    <ellipse cx="14" cy="13" rx="5" ry="4" fill="rgba(255,255,255,0.3)"/>
+    <path d="M20 40 Q18 44 20 48 Q22 52 20 55" stroke="#34d399" stroke-width="1.5" fill="none"/>
+    <polygon points="17,40 23,40 20,44" fill="#34d399"/>
+  </svg>
+</div>
+<div class="balloon" style="left:85%;animation-duration:11s;animation-delay:3.5s;">
+  <svg width="40" height="55" viewBox="0 0 40 55" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="20" cy="20" rx="18" ry="20" fill="#60a5fa"/>
+    <ellipse cx="14" cy="13" rx="5" ry="4" fill="rgba(255,255,255,0.3)"/>
+    <path d="M20 40 Q18 44 20 48 Q22 52 20 55" stroke="#60a5fa" stroke-width="1.5" fill="none"/>
+    <polygon points="17,40 23,40 20,44" fill="#60a5fa"/>
+  </svg>
+</div>
+
+<!-- Bouton principal -->
+<button id="btn-start" onclick="startSurprise()">
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 12v10H4V12"/>
+    <path d="M22 7H2v5h20V7z"/>
+    <path d="M12 22V7"/>
+    <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/>
+    <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>
+  </svg>
+  Voir la surprise
+</button>
+
+<!-- Compte à rebours -->
+<div id="countdown">3</div>
+
+<!-- Contenu surprise -->
+<div id="surprise">
+
+  <!-- Icône gâteau SVG -->
+  <svg width="56" height="56" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg" style="margin-bottom:8px;filter:drop-shadow(0 4px 12px rgba(0,0,0,0.3))">
+    <rect x="6" y="28" width="44" height="22" rx="4" fill="#f9a8d4"/>
+    <rect x="10" y="34" width="36" height="10" rx="2" fill="white" opacity="0.3"/>
+    <rect x="14" y="20" width="28" height="10" rx="3" fill="#c084fc"/>
+    <rect x="19" y="10" width="4" height="12" rx="2" fill="#fbbf24"/>
+    <rect x="26" y="8"  width="4" height="14" rx="2" fill="#fbbf24"/>
+    <rect x="33" y="10" width="4" height="12" rx="2" fill="#fbbf24"/>
+    <circle cx="21" cy="9"  r="3" fill="#fb923c"/>
+    <circle cx="28" cy="7"  r="3" fill="#fb923c"/>
+    <circle cx="35" cy="9"  r="3" fill="#fb923c"/>
+  </svg>
+
+  <div class="title">Joyeux Anniversaire Emma</div>
+
+  <div class="subtitle-line">
+    <div class="divider-line"></div>
+    <span class="subtitle-text">Un jour très spécial</span>
+    <div class="divider-line"></div>
+  </div>
+
+  <div class="message-card">
+    Aujourd'hui est un jour très spécial parce qu'il célèbre une personne exceptionnelle&nbsp;: toi
+    <!-- coeur SVG -->
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="#f9a8d4" style="vertical-align:middle;margin:0 2px;">
+      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+    </svg>
+    <br>
+    Je te souhaite une année remplie de bonheur, de réussite et de magnifiques surprises.<br>
+    Que tous tes rêves deviennent réalité Emma
+    <!-- étoile SVG -->
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="#fde68a" style="vertical-align:middle;margin:0 2px;">
+      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+    </svg>
+  </div>
+
+  <div class="gallery">
+    <div class="gallery-item">
+      <img src="image1.jpeg" alt="Photo 1">
+      <div class="img-overlay"></div>
+    </div>
+    <div class="gallery-item">
+      <img src="image2.jpeg" alt="Photo 2">
+      <div class="img-overlay"></div>
+    </div>
+  </div>
+
+  <div class="music-section">
+    <div class="music-label">
+      <!-- icône note SVG -->
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f9a8d4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 18V5l12-2v13"/>
+        <circle cx="6" cy="18" r="3"/>
+        <circle cx="18" cy="16" r="3"/>
+      </svg>
+      Une chanson spéciale pour toi
+    </div>
+    <iframe width="320" height="180"
+      src="https://www.youtube.com/embed/ot7jQ75aB9_XzcDA"
+      allowfullscreen>
+    </iframe>
+  </div>
+
+</div>
+
+<script>
+  /* Confettis */
+  var colors = ['#f472b6','#a78bfa','#fbbf24','#34d399','#60a5fa','#fb923c','#e879f9'];
+  for (var i = 0; i < 22; i++) {
+    var c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.left = (Math.random() * 100) + '%';
+    c.style.background = colors[Math.floor(Math.random() * colors.length)];
+    c.style.animationDuration = (5 + Math.random() * 8) + 's';
+    c.style.animationDelay = (Math.random() * 10) + 's';
+    c.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    var size = (6 + Math.random() * 6) + 'px';
+    c.style.width = size;
+    c.style.height = size;
+    document.body.appendChild(c);
+  }
+
+  /* Logique bouton -> compte a rebours -> surprise */
+  function startSurprise() {
+    document.getElementById('btn-start').style.display = 'none';
+    var countdown = document.getElementById('countdown');
+    countdown.style.display = 'block';
+    var counter = 3;
+
+    var interval = setInterval(function() {
+      counter--;
+      countdown.innerText = counter;
+      countdown.style.animation = 'none';
+      void countdown.offsetWidth;
+      countdown.style.animation = 'zoomNum 0.4s ease-out';
+
+      if (counter === 0) {
+        clearInterval(interval);
+        countdown.style.display = 'none';
+        document.getElementById('surprise').style.display = 'block';
+      }
+    }, 1000);
+  }
+</script>
+</body>
+</html>
