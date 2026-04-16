@@ -15,10 +15,12 @@ body {
   min-height: 100vh;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start; /* Changé de center à flex-start pour le scroll */
   flex-direction: column;
-  overflow: hidden;
+  overflow-x: hidden; /* Empêche le scroll horizontal */
+  overflow-y: auto;   /* Active le scroll vertical */
   position: relative;
+  padding: 40px 0;    /* Ajoute un peu d'espace en haut et en bas */
 }
 
 /* ---- Ballons SVG ---- */
@@ -352,11 +354,13 @@ body {
       Une chanson spéciale pour toi
     </div>
     <iframe width="320" height="180"
-      src="https://www.youtube.com/embed/ot7jQ75aB9_XzcDA"
+      src="https://www.youtube.com/embed/B0RGZKeJKLg" 
+      title="YouTube video player" 
+      frameborder="0" 
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
       allowfullscreen>
     </iframe>
   </div>
-
 </div>
 
 <script>
